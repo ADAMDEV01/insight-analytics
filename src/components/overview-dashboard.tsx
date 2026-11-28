@@ -66,6 +66,12 @@ export function OverviewDashboard() {
   const [refreshToken, setRefreshToken] = useState(0);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [error, setError] = useState("");
+  const [showDemoData, setShowDemoData] = useState(false);
+  const demoSeries = useMemo(() => Array.from({ length: 30 }, (_, index) => {
+    const date = new Date();
+    date.setDate(date.getDate() - (29 - index));
+    return { day: date.toISOString().slice(0, 10), events: Math.round(640 + Math.sin(index / 3) * 170 + index * 11), activeUsers: Math.round(92 + Math.cos(index / 4) * 22 + index * 2) };
+  }), []);
 
   useEffect(() => {
     let active = true;
@@ -126,10 +132,10 @@ export function OverviewDashboard() {
     const usersChange = change(data.totals.activeUsers, data.previous.activeUsers);
     return [
       { title: "Total events", value: data.totals.events.toLocaleString(),
-        detail: eventsChange === null ? "No previous period baseline" : "vs. previous period",
+        detail: eventsChange === null ? "" : "vs. previous period",
         icon: Activity, trend: eventsChange },
       { title: "Active users", value: data.totals.activeUsers.toLocaleString(),
-        detail: usersChange === null ? "No previous period baseline" : "vs. previous period",
+        detail: usersChange === null ? "" : "vs. previous period",
         icon: Users, trend: usersChange },
       { title: "Sessions", value: data.totals.sessions.toLocaleString(), detail: "Observed sessions",
         icon: MousePointer2, tooltip: "A session groups events that share the same session identifier." },
@@ -184,9 +190,9 @@ export function OverviewDashboard() {
                 Your workspace is ready. Connect a project and send an event; your activity, trends, and top events will appear here automatically.
               </p>
               <ol className="mt-5 grid gap-3 text-xs text-muted md:grid-cols-3">
-                <li className="rounded-xl border border-subtle bg-panel-raised/50 p-3"><span className="grid h-7 w-7 place-items-center rounded-lg bg-panel font-semibold text-foreground">1</span><p className="mt-3 leading-5">Open Projects &amp; keys and create a publishable key.</p></li>
-                <li className="rounded-xl border border-subtle bg-panel-raised/50 p-3"><span className="grid h-7 w-7 place-items-center rounded-lg bg-panel font-semibold text-foreground">2</span><p className="mt-3 leading-5">Install and initialize the browser SDK with that key.</p></li>
-                <li className="rounded-xl border border-subtle bg-panel-raised/50 p-3"><span className="grid h-7 w-7 place-items-center rounded-lg bg-panel font-semibold text-foreground">3</span><p className="mt-3 leading-5">Call track() and refresh this page after processing.</p></li>
+                <li className="rounded-xl border border-subtle bg-panel-raised/50 p-3"><span className={"grid h-7 w-7 place-items-center rounded-lg font-semibold " + (projects.length > 0 ? "bg-emerald-500/15 text-emerald-400" : "bg-panel text-foreground")}>{projects.length > 0 ? "✓" : "1"}</span><p className="mt-3 leading-5">{projects.length > 0 ? "Project created — your workspace is connected." : "Open Projects &amp; keys and create a publishable key."}</p><p className="mt-2 font-semibold text-emerald-400">{projects.length > 0 ? "Completed" : "Next step"}</p></li>
+                <li className="rounded-xl border border-subtle bg-panel-raised/50 p-3"><span className="grid h-7 w-7 place-items-center rounded-lg bg-panel font-semibold text-foreground">2</span><p className="mt-3 leading-5">Install and initialize the browser SDK with that key.</p><p className="mt-2 font-semibold text-muted">Up next</p></li>
+                <li className="rounded-xl border border-subtle bg-panel-raised/50 p-3"><span className="grid h-7 w-7 place-items-center rounded-lg bg-panel font-semibold text-foreground">3</span><p className="mt-3 leading-5">Call track() and refresh this page after processing.</p><p className="mt-2 font-semibold text-muted">Not started</p></li>
               </ol>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row lg:min-w-[190px] lg:flex-col">
@@ -194,6 +200,7 @@ export function OverviewDashboard() {
                 className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-accent px-4 text-xs font-semibold text-[var(--accent-foreground)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
                 <KeyRound size={14} /> Projects &amp; keys
               </Link>
+              <Button variant="secondary" size="sm" onClick={() => setShowDemoData(true)}><Activity size={14} /> Load demo data</Button>
               <a href="https://github.com/ADAMDEV01/insight-analytics/tree/main/packages/sdk#readme"
                 target="_blank" rel="noreferrer"
                 className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-subtle px-4 text-xs font-semibold text-muted transition hover:bg-panel-raised hover:text-foreground">
@@ -204,6 +211,18 @@ export function OverviewDashboard() {
         </section>
       )}
 
+
+      {showDemoData && <section className="rounded-2xl border border-teal-400/20 bg-panel p-5 shadow-[0_12px_36px_rgba(0,0,0,.12)] sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3"><div><div className="inline-flex rounded-full border border-teal-400/20 bg-teal-400/10 px-2.5 py-1 text-[10px] font-bold tracking-[.12em] text-teal-300">DEMO PREVIEW</div><h2 className="mt-3 text-lg font-semibold">Explore a sample analytics workspace</h2><p className="mt-1 text-xs text-muted">Illustrative values help you explore the dashboard before real events arrive.</p></div><Button variant="ghost" size="sm" onClick={() => setShowDemoData(false)}>Close preview</Button></div>
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <Metric title="Total events" value="24,800" detail="Sample data" icon={Activity} />
+          <Metric title="Active users" value="3,420" detail="Sample data" icon={Users} />
+          <Metric title="Sessions" value="5,106" detail="Sample data" icon={MousePointer2} />
+          <Metric title="Unique user-event pairs" value="4,218" detail="Sample data" icon={Zap} />
+        </div>
+        <div className="mt-4 h-[260px] w-full"><ResponsiveContainer width="100%" height="100%"><AreaChart data={demoSeries} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}><defs><linearGradient id="demoEventFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#2DD4BF" stopOpacity={0.28} /><stop offset="95%" stopColor="#2DD4BF" stopOpacity={0} /></linearGradient></defs><CartesianGrid vertical={false} stroke="var(--grid)" strokeDasharray="3 5" /><XAxis dataKey="day" tickFormatter={(value) => format(new Date(value), "MMM d")} tickLine={false} axisLine={false} minTickGap={30} /><YAxis tickLine={false} axisLine={false} width={44} /><Tooltip contentStyle={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 12, color: "var(--foreground)" }} labelFormatter={(value) => format(new Date(String(value)), "PPP")} /><Area type="monotone" dataKey="events" name="Events" stroke="#2DD4BF" strokeWidth={2.5} fill="url(#demoEventFill)" /><Area type="monotone" dataKey="activeUsers" name="Active users" stroke="#818CF8" strokeWidth={2} fill="transparent" /></AreaChart></ResponsiveContainer></div>
+        <p className="mt-3 text-[11px] text-muted">Demo data is only shown in this browser view. It is not sent to or saved in your workspace.</p>
+      </section>}
       {!loading && data && <>
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
           {metrics.map((metric) => <Metric key={metric.title} {...metric} />)}
