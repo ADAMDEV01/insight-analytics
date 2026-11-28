@@ -126,10 +126,10 @@ export function OverviewDashboard() {
     const usersChange = change(data.totals.activeUsers, data.previous.activeUsers);
     return [
       { title: "Total events", value: data.totals.events.toLocaleString(),
-        detail: eventsChange === null ? "No previous period baseline" : "vs. previous period",
+        detail: eventsChange === null ? "" : "vs. previous period",
         icon: Activity, trend: eventsChange },
       { title: "Active users", value: data.totals.activeUsers.toLocaleString(),
-        detail: usersChange === null ? "No previous period baseline" : "vs. previous period",
+        detail: usersChange === null ? "" : "vs. previous period",
         icon: Users, trend: usersChange },
       { title: "Sessions", value: data.totals.sessions.toLocaleString(), detail: "Observed sessions",
         icon: MousePointer2, tooltip: "A session groups events that share the same session identifier." },
@@ -184,9 +184,9 @@ export function OverviewDashboard() {
                 Your workspace is ready. Connect a project and send an event; your activity, trends, and top events will appear here automatically.
               </p>
               <ol className="mt-5 grid gap-3 text-xs text-muted md:grid-cols-3">
-                <li className="rounded-xl border border-subtle bg-panel-raised/50 p-3"><span className="grid h-7 w-7 place-items-center rounded-lg bg-panel font-semibold text-foreground">1</span><p className="mt-3 leading-5">Open Projects &amp; keys and create a publishable key.</p></li>
-                <li className="rounded-xl border border-subtle bg-panel-raised/50 p-3"><span className="grid h-7 w-7 place-items-center rounded-lg bg-panel font-semibold text-foreground">2</span><p className="mt-3 leading-5">Install and initialize the browser SDK with that key.</p></li>
-                <li className="rounded-xl border border-subtle bg-panel-raised/50 p-3"><span className="grid h-7 w-7 place-items-center rounded-lg bg-panel font-semibold text-foreground">3</span><p className="mt-3 leading-5">Call track() and refresh this page after processing.</p></li>
+                <li className="rounded-xl border border-subtle bg-panel-raised/50 p-3"><span className={"grid h-7 w-7 place-items-center rounded-lg font-semibold " + (projects.length > 0 ? "bg-emerald-500/15 text-emerald-400" : "bg-panel text-foreground")}>{projects.length > 0 ? "✓" : "1"}</span><p className="mt-3 leading-5">{projects.length > 0 ? "Project created — your workspace is connected." : "Open Projects &amp; keys and create a publishable key."}</p><p className="mt-2 font-semibold text-emerald-400">{projects.length > 0 ? "Completed" : "Next step"}</p></li>
+                <li className="rounded-xl border border-subtle bg-panel-raised/50 p-3"><span className="grid h-7 w-7 place-items-center rounded-lg bg-panel font-semibold text-foreground">2</span><p className="mt-3 leading-5">Install and initialize the browser SDK with that key.</p><p className="mt-2 font-semibold text-muted">Up next</p></li>
+                <li className="rounded-xl border border-subtle bg-panel-raised/50 p-3"><span className="grid h-7 w-7 place-items-center rounded-lg bg-panel font-semibold text-foreground">3</span><p className="mt-3 leading-5">Call track() and refresh this page after processing.</p><p className="mt-2 font-semibold text-muted">Not started</p></li>
               </ol>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row lg:min-w-[190px] lg:flex-col">
