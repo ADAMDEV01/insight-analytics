@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Activity, ArrowRight, BarChart3, Code2, Fingerprint, LineChart, ShieldCheck, Sparkles, Workflow } from "lucide-react";
+import { Activity, ArrowRight, BarChart3 , Fingerprint, LineChart, ShieldCheck, Sparkles, Workflow } from "lucide-react";
 
 const features = [
   { icon: Activity, title: "Event exploration", text: "Search and inspect the actions people take, with the context behind every event." },
